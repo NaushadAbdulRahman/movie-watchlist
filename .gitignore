@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+*.log
+
+# Personal data made while the app runs. Sample data lives in server/data/seed.json
+server/data/movies.json
+server/data/*.tmp
+
+# Browser test output
+test-results/
+playwright-report/
