@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Mona Sans Variable", Inter, system-ui, sans-serif;
+
+  /* Fixed by the project brief */
+  --color-primary: #e50914;
+  --color-background: #101827;
+  --color-surface: #243044;
+  --color-text: #f9fafb;
+  --color-rating: #facc15;
+
+  /* Ours: the brief's red is too dark to read as small text (3.7 to 1), so text uses this tint */
+  --color-primary-text: #ff8a8f;
+  --color-muted: #a9b4c6;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background font-sans text-text antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-3 outline-text;
+  }
+}
