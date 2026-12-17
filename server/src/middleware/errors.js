@@ -8,13 +8,19 @@ export function handleUnknownRoute(req, res) {
  * Anything else is a bug: log it for us and keep the details away from the user.
  */
 export function handleError(error, _req, res, _next) {
-  const status = error.status ?? 500;
+  if (error.type === "entity.parse.failed") {
+    res.status(400).json({ message: "The request body is not valid JSON" });
+    return;
+  }
 
+  const status = error.status ?? 500;
   if (status >= 500) {
     console.error(error);
     res.status(500).json({ message: "Something went wrong on the server" });
     return;
   }
 
-  res.status(status).json({ message: error.message });
+  res
+    .status(status)
+    .json({ message: error.message, ...(error.fields && { fields: error.fields }) });
 }
