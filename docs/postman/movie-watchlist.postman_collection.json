@@ -1,0 +1,438 @@
+{
+  "info": {
+    "name": "Movie Watchlist API",
+    "description": "Checks every route in the project brief. Start the API first (npm run dev), then run the whole collection in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "movieId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Says ok\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Add a movie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "const movie = pm.response.json();",
+              "pm.test(\"Has an id and starts as PLANNED\", () => { pm.expect(movie.id).to.be.a(\"string\"); pm.expect(movie.status).to.eql(\"PLANNED\"); });",
+              "pm.collectionVariables.set(\"movieId\", movie.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Test Film\",\n  \"releaseYear\": 2020,\n  \"genre\": \"Drama\",\n  \"duration\": 100,\n  \"director\": \"Test Director\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/movies",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies"]
+        }
+      }
+    },
+    {
+      "name": "Reject a missing title",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Explains the title\", () => pm.expect(pm.response.json().fields.title).to.eql(\"Title is required\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"genre\": \"Drama\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/movies",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies"]
+        }
+      }
+    },
+    {
+      "name": "Reject an invalid rating",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Explains the rating\", () => pm.expect(pm.response.json().fields.rating).to.include(\"1 to 10\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Bad rating\",\n  \"rating\": 11\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/movies",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies"]
+        }
+      }
+    },
+    {
+      "name": "Reject an invalid status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Explains the status\", () => pm.expect(pm.response.json().fields.status).to.include(\"PLANNED\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Bad status\",\n  \"status\": \"DONE\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/movies",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies"]
+        }
+      }
+    },
+    {
+      "name": "Get the new movie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Is the movie we added\", () => pm.expect(pm.response.json().title).to.eql(\"Test Film\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/movies/{{movieId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies", "{{movieId}}"]
+        }
+      }
+    },
+    {
+      "name": "Search by title",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Finds it\", () => pm.expect(pm.response.json().some((m) => m.id === pm.collectionVariables.get(\"movieId\"))).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/movies?search=test film",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies"],
+          "query": [
+            {
+              "key": "search",
+              "value": "test film"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Filter by genre, year and status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Every result matches\", () => pm.response.json().forEach((m) => { pm.expect(m.genre).to.eql(\"Drama\"); pm.expect(m.releaseYear).to.eql(2020); pm.expect(m.status).to.eql(\"PLANNED\"); }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/movies?genre=Drama&year=2020&status=PLANNED",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies"],
+          "query": [
+            {
+              "key": "genre",
+              "value": "Drama"
+            },
+            {
+              "key": "year",
+              "value": "2020"
+            },
+            {
+              "key": "status",
+              "value": "PLANNED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Mark as watched with a rating and review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const movie = pm.response.json();",
+              "pm.test(\"Watched date is filled in\", () => pm.expect(movie.watchedDate).to.match(/^\\d{4}-\\d{2}-\\d{2}$/));",
+              "pm.test(\"Rating and review saved\", () => { pm.expect(movie.rating).to.eql(8); pm.expect(movie.review).to.eql(\"Better than I expected.\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"WATCHED\",\n  \"rating\": 8,\n  \"review\": \"Better than I expected.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/movies/{{movieId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies", "{{movieId}}"]
+        }
+      }
+    },
+    {
+      "name": "Filter by minimum rating",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"All rated 8 or more\", () => pm.response.json().forEach((m) => pm.expect(m.rating).to.be.at.least(8)));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/movies?rating=8",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies"],
+          "query": [
+            {
+              "key": "rating",
+              "value": "8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Mark as favorite",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Is a favorite, other fields kept\", () => { const m = pm.response.json(); pm.expect(m.isFavorite).to.be.true; pm.expect(m.rating).to.eql(8); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isFavorite\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/movies/{{movieId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies", "{{movieId}}"]
+        }
+      }
+    },
+    {
+      "name": "Statistics",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const s = pm.response.json();",
+              "pm.test(\"Has the dashboard numbers\", () => { pm.expect(s.totalMovies).to.be.a(\"number\"); pm.expect(s.watchedCount).to.be.a(\"number\"); pm.expect(s).to.have.property(\"averageRating\"); });",
+              "pm.test(\"Has the chart data\", () => { pm.expect(s.genreDistribution).to.be.an(\"array\"); pm.expect(s.viewingActivity).to.have.lengthOf(12); pm.expect(s.totalWatchMinutes).to.be.a(\"number\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/statistics",
+          "host": ["{{baseUrl}}"],
+          "path": ["statistics"]
+        }
+      }
+    },
+    {
+      "name": "Delete the movie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/movies/{{movieId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies", "{{movieId}}"]
+        }
+      }
+    },
+    {
+      "name": "A deleted movie is gone",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Clear message\", () => pm.expect(pm.response.json().message).to.eql(\"Movie was not found\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/movies/{{movieId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["movies", "{{movieId}}"]
+        }
+      }
+    }
+  ]
+}
