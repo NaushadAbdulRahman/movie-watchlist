@@ -8,5 +8,5 @@ server/data/movies.json
 server/data/*.tmp
 
 # Browser test output
-test-results/
-playwright-report/
+/test-results/
+/playwright-report/
