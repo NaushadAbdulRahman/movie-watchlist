@@ -2,10 +2,12 @@ const UNREACHABLE = "The server cannot be reached. Check that it is running, the
 
 /** A failed request, with a message that is safe to show on screen. */
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, fields) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    // For invalid input: one message per field, for example { title: "Title is required" }
+    this.fields = fields ?? {};
   }
 }
 
@@ -30,7 +32,26 @@ export async function request(path, options) {
 
   if (!response.ok) {
     // When Express is off, Vite answers for it without JSON, so there is no message to show.
-    throw new ApiError(body?.message ?? UNREACHABLE, response.status);
+    throw new ApiError(body?.message ?? UNREACHABLE, response.status, body?.fields);
   }
   return body;
 }
+
+const json = (method, body) => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+/** One function per route in the brief. */
+export const moviesApi = {
+  list: (filters = {}, options) => {
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+    return request(`/movies${query.size ? `?${query}` : ""}`, options);
+  },
+  get: (id, options) => request(`/movies/${encodeURIComponent(id)}`, options),
+  create: (movie) => request("/movies", json("POST", movie)),
+  update: (id, changes) => request(`/movies/${encodeURIComponent(id)}`, json("PUT", changes)),
+  remove: (id) => request(`/movies/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  statistics: (options) => request("/statistics", options),
+};

@@ -1,0 +1,50 @@
+// Same lists as server/src/movies/constants.js. The server checks them again on every save.
+export const GENRES = [
+  "Action",
+  "Adventure",
+  "Animation",
+  "Comedy",
+  "Crime",
+  "Documentary",
+  "Drama",
+  "Fantasy",
+  "Horror",
+  "Music",
+  "Mystery",
+  "Romance",
+  "Sci-fi",
+  "Thriller",
+];
+
+export const STATUS_LABELS = { PLANNED: "Planned", WATCHING: "Watching", WATCHED: "Watched" };
+
+/** 170 becomes "2 h 50 min". */
+export function formatDuration(minutes) {
+  if (!minutes) return null;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
+
+/** "2026-12-18" becomes "18 Dec 2026". Read as a local date, so the day never shifts. */
+export function formatDate(isoDate) {
+  if (!isoDate) return null;
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/** Today as YYYY-MM-DD in local time (toISOString would give yesterday before 5:30 AM here). */
+export function todayIso() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** "1995, 2 h 50 min, Crime" with the missing parts left out. */
+export const movieMeta = (movie) =>
+  [movie.releaseYear, formatDuration(movie.duration), movie.genre].filter(Boolean).join(", ");
