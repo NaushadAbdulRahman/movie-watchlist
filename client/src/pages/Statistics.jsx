@@ -1,4 +1,13 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import PageHeader from "../components/PageHeader.jsx";
 import { LoadError, Message } from "../components/States.jsx";
 import { useApi } from "../hooks/useApi.js";
@@ -74,8 +83,8 @@ export default function Statistics() {
         </Chart>
 
         <Chart
-          title="Genres in your collection"
-          description="Watched and waiting"
+          title="What you watch and what you save"
+          description={describeGap(stats.genreDistribution)}
           height={Math.max(260, stats.genreDistribution.length * 34)}
         >
           <BarChart
@@ -85,8 +94,18 @@ export default function Statistics() {
           >
             <XAxis type="number" allowDecimals={false} {...AXIS} />
             <YAxis type="category" dataKey="genre" width={92} {...AXIS} />
-            <Tooltip {...TOOLTIP} formatter={(value) => [value, "Movies"]} />
-            <Bar dataKey="count" fill="#f9fafb" radius={[0, 3, 3, 0]} maxBarSize={20} />
+            <Tooltip {...TOOLTIP} />
+            <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: 13 }} />
+            <Bar dataKey="watched" name="Watched" stackId="genre" fill="#f9fafb" maxBarSize={20} />
+            <Bar
+              dataKey="waiting"
+              name="Waiting"
+              stackId="genre"
+              fill="#b9af9b"
+              fillOpacity={0.45}
+              radius={[0, 3, 3, 0]}
+              maxBarSize={20}
+            />
           </BarChart>
         </Chart>
       </div>
@@ -122,4 +141,14 @@ function Chart({ title, description, height = 280, children }) {
       </div>
     </figure>
   );
+}
+
+/** One plain sentence about the genre that is saved more often than it is watched. */
+function describeGap(genres) {
+  const gap = genres
+    .filter((row) => row.waiting > row.watched)
+    .sort((a, b) => b.waiting - b.watched - (a.waiting - a.watched))[0];
+  return gap
+    ? `You save ${gap.genre} more than you watch it: ${gap.waiting} waiting, ${gap.watched} watched`
+    : "Every genre in your collection";
 }

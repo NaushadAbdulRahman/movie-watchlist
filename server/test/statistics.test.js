@@ -48,9 +48,9 @@ test("counts, average and watch time", () => {
   assert.equal(stats.totalWatchMinutes, 170);
   assert.equal(stats.watchedWithoutDuration, 1);
   assert.deepEqual(stats.genreDistribution, [
-    { genre: "Crime", count: 2 },
-    { genre: "No genre", count: 1 },
-    { genre: "Sci-fi", count: 1 },
+    { genre: "Crime", count: 2, watched: 2, waiting: 0 },
+    { genre: "No genre", count: 1, watched: 0, waiting: 1 },
+    { genre: "Sci-fi", count: 1, watched: 0, waiting: 1 },
   ]);
 });
 

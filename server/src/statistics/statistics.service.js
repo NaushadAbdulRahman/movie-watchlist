@@ -16,10 +16,14 @@ export function calculateStatistics(movies, now = new Date()) {
   const watched = movies.filter((movie) => movie.status === "WATCHED");
   const rated = movies.filter((movie) => movie.rating !== null);
 
-  const genreCounts = new Map();
+  // Watched and waiting are counted apart, to compare what is saved with what is really watched.
+  const genres = new Map();
   for (const movie of movies) {
     const genre = movie.genre ?? "No genre";
-    genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1);
+    const row = genres.get(genre) ?? { genre, count: 0, watched: 0, waiting: 0 };
+    row.count += 1;
+    row[movie.status === "WATCHED" ? "watched" : "waiting"] += 1;
+    genres.set(genre, row);
   }
 
   const months = lastTwelveMonths(now);
@@ -41,9 +45,9 @@ export function calculateStatistics(movies, now = new Date()) {
       : null,
     totalWatchMinutes: watched.reduce((sum, movie) => sum + (movie.duration ?? 0), 0),
     watchedWithoutDuration: watched.filter((movie) => movie.duration === null).length,
-    genreDistribution: [...genreCounts]
-      .map(([genre, count]) => ({ genre, count }))
-      .sort((a, b) => b.count - a.count || a.genre.localeCompare(b.genre)),
+    genreDistribution: [...genres.values()].sort(
+      (a, b) => b.count - a.count || a.genre.localeCompare(b.genre),
+    ),
     viewingActivity: [...watchedPerMonth].map(([month, count]) => ({ month, count })),
   };
 }
