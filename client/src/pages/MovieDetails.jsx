@@ -2,11 +2,13 @@ import { ArrowLeft, Heart, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import Dust from "../components/Dust.jsx";
 import Poster from "../components/Poster.jsx";
 import { LoadError } from "../components/States.jsx";
+import { dustLevel } from "../dust/dustTexture.js";
 import { useApi } from "../hooks/useApi.js";
 import { moviesApi } from "../lib/api.js";
-import { formatDate, movieMeta, STATUS_LABELS, todayIso } from "../lib/movies.js";
+import { formatDate, movieMeta, STATUS_LABELS, todayIso, waitingDays } from "../lib/movies.js";
 import { buttonStyles, fieldStyles } from "../lib/ui.js";
 import NotFound from "./NotFound.jsx";
 
@@ -67,7 +69,15 @@ function Details({ initial }) {
       </Link>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-12">
-        <Poster movie={movie} className="w-full max-w-[280px] [container-type:inline-size]" />
+        <Poster movie={movie} className="w-full max-w-[280px]">
+          {dustLevel(waitingDays(movie)) > 0 && (
+            <Dust
+              days={waitingDays(movie)}
+              seed={movie.id}
+              onClean={() => save({ dustedDate: todayIso() }, "Dust wiped off")}
+            />
+          )}
+        </Poster>
 
         <div className="max-w-2xl">
           <h1 className="text-4xl leading-none font-semibold tracking-tight font-stretch-expanded text-balance sm:text-5xl">
@@ -183,7 +193,7 @@ function StatusSection({ movie, onSave }) {
                 e.target.value ? `Finished on ${formatDate(e.target.value)}` : "Date cleared",
               )
             }
-            className={`${fieldStyles} h-10 w-auto [color-scheme:dark]`}
+            className={`${fieldStyles} h-10 max-w-44 [color-scheme:dark]`}
           />
         </label>
       )}
@@ -195,6 +205,16 @@ function StatusSection({ movie, onSave }) {
 function RatingSection({ movie, onSave }) {
   const [review, setReview] = useState(movie.review ?? "");
   const changed = review.trim() !== (movie.review ?? "");
+  // While you point at a score (or have chosen one), show the films you already gave it.
+  const [pointed, setPointed] = useState(null);
+  const { data: watched } = useApi(
+    (signal) => moviesApi.list({ status: "WATCHED", sort: "title" }, { signal }),
+    "rating-neighbours",
+  );
+  const score = pointed ?? movie.rating;
+  const neighbours = (watched ?? []).filter(
+    (other) => other.rating === score && other.id !== movie.id,
+  );
 
   return (
     <section aria-labelledby="rating-title" className="mt-6 border-t border-text/10 pt-6">
@@ -202,28 +222,41 @@ function RatingSection({ movie, onSave }) {
         Your rating
       </h2>
       <div role="radiogroup" aria-labelledby="rating-title" className="mt-3 flex flex-wrap gap-1.5">
-        {Array.from({ length: 10 }, (_, i) => i + 1).map((score) => {
-          const selected = movie.rating === score;
+        {Array.from({ length: 10 }, (_, i) => i + 1).map((option) => {
+          const selected = movie.rating === option;
           return (
             <button
-              key={score}
+              key={option}
               type="button"
+              onPointerEnter={() => setPointed(option)}
+              onPointerLeave={() => setPointed(null)}
+              onFocus={() => setPointed(option)}
+              onBlur={() => setPointed(null)}
               role="radio"
               aria-checked={selected}
-              aria-label={`${score} out of 10`}
+              aria-label={`${option} out of 10`}
               onClick={() =>
                 onSave(
-                  { rating: selected ? null : score },
-                  selected ? "Rating removed" : `Rated ${score} out of 10`,
+                  { rating: selected ? null : option },
+                  selected ? "Rating removed" : `Rated ${option} out of 10`,
                 )
               }
-              className={`size-10 cursor-pointer rounded-md text-sm font-semibold tabular-nums transition-colors duration-150 ${selected ? "bg-rating text-background" : movie.rating && score < movie.rating ? "bg-rating/20 text-rating" : "bg-surface text-muted hover:text-text"}`}
+              className={`size-10 cursor-pointer rounded-md text-sm font-semibold tabular-nums transition-colors duration-150 ${selected ? "bg-rating text-background" : movie.rating && option < movie.rating ? "bg-rating/20 text-rating" : "bg-surface text-muted hover:text-text"}`}
             >
-              {score}
+              {option}
             </button>
           );
         })}
       </div>
+      <p className="mt-3 min-h-12 text-sm text-muted">
+        {score &&
+          (neighbours.length > 0
+            ? `You also gave ${score} to ${neighbours
+                .slice(0, 4)
+                .map((other) => other.title)
+                .join(", ")}${neighbours.length > 4 ? ` and ${neighbours.length - 4} more` : ""}`
+            : `This would be your only ${score}`)}
+      </p>
 
       <form
         className="mt-6"
