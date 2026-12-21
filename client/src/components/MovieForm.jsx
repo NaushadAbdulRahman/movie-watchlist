@@ -44,7 +44,10 @@ export default function MovieForm({ movie, submitLabel, onSubmit }) {
   const [values, setValues] = useState(() =>
     movie
       ? Object.fromEntries(
-          Object.keys(EMPTY).map((key) => [key, movie[key] == null ? "" : String(movie[key])]),
+          Object.keys(EMPTY).map((key) => [
+            key,
+            movie[key] == null ? EMPTY[key] : String(movie[key]),
+          ]),
         )
       : EMPTY,
   );
