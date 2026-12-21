@@ -54,4 +54,5 @@ export const moviesApi = {
   update: (id, changes) => request(`/movies/${encodeURIComponent(id)}`, json("PUT", changes)),
   remove: (id) => request(`/movies/${encodeURIComponent(id)}`, { method: "DELETE" }),
   statistics: (options) => request("/statistics", options),
+  tonight: (minutes, options) => request(`/tonight?minutes=${minutes}`, options),
 };

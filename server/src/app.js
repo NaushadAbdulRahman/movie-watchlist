@@ -4,6 +4,7 @@ import { createMoviesRouter } from "./movies/movies.routes.js";
 import { createMovieService } from "./movies/movies.service.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { createStatisticsRouter } from "./statistics/statistics.routes.js";
+import { createTonightRouter } from "./tonight/tonight.routes.js";
 
 /**
  * Builds the Express app without starting it, so tests can use it without opening a port.
@@ -17,6 +18,7 @@ export function createApp({ store }) {
   app.use("/api/health", healthRouter);
   app.use("/api/movies", createMoviesRouter(createMovieService(store)));
   app.use("/api/statistics", createStatisticsRouter(store));
+  app.use("/api/tonight", createTonightRouter(store));
 
   app.use("/api", handleUnknownRoute);
   app.use(handleError);
