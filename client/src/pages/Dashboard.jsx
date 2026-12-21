@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import DustHero, { findDusty } from "../components/DustHero.jsx";
 import MovieGrid from "../components/MovieGrid.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { LoadError, LoadingGrid, Message } from "../components/States.jsx";
@@ -28,7 +29,11 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Your movie collection" />
+      {movies && findDusty(movies).length > 0 ? (
+        <DustHero movies={movies} />
+      ) : (
+        <PageHeader title="Your movie collection" />
+      )}
 
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {(cards ?? Array.from({ length: 4 }, () => null)).map((card, i) => (

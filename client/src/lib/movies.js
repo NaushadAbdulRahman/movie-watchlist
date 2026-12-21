@@ -48,3 +48,14 @@ export function todayIso() {
 /** "1995, 2 h 50 min, Crime" with the missing parts left out. */
 export const movieMeta = (movie) =>
   [movie.releaseYear, formatDuration(movie.duration), movie.genre].filter(Boolean).join(", ");
+
+/** Days a film has been waiting: since it was added, or since its dust was last wiped off. */
+export function waitingDays(movie) {
+  if (movie.status !== "PLANNED") return 0;
+  const since = movie.dustedDate ?? movie.addedDate;
+  const midnight = (iso) => {
+    const [year, month, day] = iso.split("-").map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.max(0, Math.round((midnight(todayIso()) - midnight(since)) / 86_400_000));
+}
