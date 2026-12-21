@@ -2,11 +2,11 @@ import { useEffect, useId, useState } from "react";
 import { fitTitle } from "../posters/fitTitle.js";
 import { designPoster } from "../posters/motifs.js";
 
+const TRIES = 4;
+
 /** The poster image if its link works, otherwise a poster printed from the title, genre and year. */
 export default function Poster({ movie, className = "", children }) {
-  // Remember WHICH link failed, so a corrected link gets a new chance.
-  const [brokenUrl, setBrokenUrl] = useState(null);
-  const showImage = movie.posterUrl && movie.posterUrl !== brokenUrl;
+  const { showImage, attempt, onError } = useImageWithRetry(movie.posterUrl);
 
   return (
     <div
@@ -14,10 +14,12 @@ export default function Poster({ movie, className = "", children }) {
     >
       {showImage ? (
         <img
+          key={attempt}
           src={movie.posterUrl}
           alt=""
           loading="lazy"
-          onError={() => setBrokenUrl(movie.posterUrl)}
+          referrerPolicy="no-referrer"
+          onError={onError}
           className="size-full object-cover"
         />
       ) : (
@@ -26,6 +28,30 @@ export default function Poster({ movie, className = "", children }) {
       {children}
     </div>
   );
+}
+
+/**
+ * Image sites refuse many requests at once (status 429). So a failed image waits a little and
+ * tries again, a bit longer each time. The printed poster shows while it waits.
+ */
+function useImageWithRetry(url) {
+  // The url is kept too, so a corrected link starts again from the first try.
+  const [state, setState] = useState({ url, attempt: 1, waiting: false });
+  const { attempt, waiting } = state.url === url ? state : { attempt: 1, waiting: false };
+
+  useEffect(() => {
+    if (!waiting || attempt >= TRIES) return;
+    // The random part stops a whole page of posters from all trying again at the same moment.
+    const delay = attempt * 1500 + Math.random() * 3000;
+    const timer = setTimeout(() => setState({ url, attempt: attempt + 1, waiting: false }), delay);
+    return () => clearTimeout(timer);
+  }, [url, attempt, waiting]);
+
+  return {
+    showImage: Boolean(url) && !waiting,
+    attempt,
+    onError: () => setState({ url, attempt, waiting: true }),
+  };
 }
 
 function PrintedPoster({ movie }) {

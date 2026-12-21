@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 const unique = (name) => `${name} ${Date.now()}`;
 
 /** Fails a test if the page itself crashed, even when everything on screen looks fine. */
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
+  // Real poster sites are not part of these tests, and must not be flooded by them.
+  await page.route("https://upload.wikimedia.org/**", (route) => route.abort());
   page.on("pageerror", (error) => {
     throw error;
   });
@@ -72,6 +74,47 @@ test("clearing the watched date on the edit page removes it", async ({ page, req
   await page.getByLabel("Date watched").fill("");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByLabel("Finished on")).toHaveValue("");
+  await request.delete(`/api/movies/${film.id}`);
+});
+
+test("adds a TV show with episodes and finds it with the type filter", async ({
+  page,
+  request,
+}) => {
+  const title = unique("Test Show");
+  await page.goto("/movies/new");
+  await page.getByLabel("Title").fill(title);
+  await page.locator("#field-type").selectOption("SHOW");
+  await page.getByLabel("Number of episodes").fill("8");
+  await page.getByLabel("Minutes per episode").fill("50");
+  await page.getByRole("button", { name: "Add movie" }).click();
+  await expect(page.getByText("TV show, 8 episodes, 50 min each")).toBeVisible();
+  const id = page.url().split("/").pop();
+
+  await page.goto("/movies?type=SHOW");
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Parasite" })).toHaveCount(0);
+  await request.delete(`/api/movies/${id}`);
+});
+
+test("a poster that is refused at first is tried again", async ({ page, request }) => {
+  const pixel = Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64");
+  let requests = 0;
+  await page.route("https://posters.example/**", (route) => {
+    requests += 1;
+    return requests === 1
+      ? route.fulfill({ status: 429 })
+      : route.fulfill({ contentType: "image/gif", body: pixel });
+  });
+  const film = await addMovie(request, {
+    title: unique("Refused"),
+    posterUrl: "https://posters.example/one.gif",
+  });
+  await page.goto(`/movies/${film.id}`);
+  await expect(page.locator("article img")).toHaveJSProperty("naturalWidth", 1, {
+    timeout: 10_000,
+  });
+  expect(requests).toBe(2);
   await request.delete(`/api/movies/${film.id}`);
 });
 
@@ -167,7 +210,7 @@ test("Tonight offers a film that fits, and another one on request", async ({ pag
   const dialog = page.getByRole("dialog", { name: "How long have you got?" });
   const pick = dialog.getByRole("heading", { level: 3 });
   const first = await pick.innerText();
-  await expect(dialog.getByText(/it ends at/)).toBeVisible();
+  await expect(dialog.getByText(/ends at/)).toBeVisible();
   await dialog.getByRole("button", { name: "Not tonight" }).click();
   await expect(pick).not.toHaveText(first);
   await page.keyboard.press("Escape");
