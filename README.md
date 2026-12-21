@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5180. The app starts with 24 sample films. Your changes are saved in `server/data/movies.json`; delete that file to start again from the samples.
+Open http://localhost:5180. The app starts with 24 sample films and 5 TV shows. Your changes are saved in `server/data/movies.json`; delete that file to start again from the samples.
 
 If port 4000 is busy, set another one with the `API_PORT` environment variable.
 
@@ -23,10 +23,11 @@ If port 4000 is busy, set another one with the `API_PORT` environment variable.
 
 **Movies**
 
-- Add, view, edit and delete movies, with one reusable form
+- Add, view, edit and delete movies and TV shows, with one reusable form
+- Posters from any image link you paste in
 - Planned, Watching and Watched, with the date you finished
 - Ratings from 1 to 10, reviews and favorites
-- Search by title. Filter by genre, year, status and rating. Filters stay in the address, so Back and refresh keep them
+- Search by title. Filter by type, genre, year, status and rating. Filters stay in the address, so Back and refresh keep them
 - Dashboard with collection size, watched count, watchlist and average rating
 - Statistics: total watch time, films per month and genres
 
@@ -57,7 +58,7 @@ Browser  ->  React (Vite)  ->  Express API  ->  JSON file
 
 - **Safe saving:** changes run one at a time, and each save writes a temporary file and then swaps it in. Two requests cannot overwrite each other, and a crash cannot leave a half-written file.
 - **Validation on the server:** every problem is reported at once, with a message for each field.
-- **No external movie API:** all details are entered by hand.
+- **No external movie API:** all details are entered by hand. The sample posters are plain links to images on Wikipedia. They belong to their studios and are not copied into this repository. The screenshots above show the printed posters, which also appear when you are offline.
 
 | Part     | Technology                                                            |
 | -------- | --------------------------------------------------------------------- |

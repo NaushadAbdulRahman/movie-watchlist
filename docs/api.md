@@ -8,9 +8,11 @@ Base address: `http://localhost:4000/api`. Requests and answers are JSON.
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `id`                                | Made by the server                                                                                             |
 | `title`                             | Required, up to 200 characters                                                                                 |
+| `type`                              | Extra: `MOVIE` (default) or `SHOW`                                                                             |
+| `episodes`                          | Extra: whole number from 1 to 5000, or null. Only for a TV show                                                |
 | `releaseYear`                       | Whole number from 1888 to five years ahead, or null                                                            |
 | `genre`                             | One of the 14 genres in `server/src/movies/constants.js`, or null                                              |
-| `duration`                          | Whole minutes from 1 to 1000, or null                                                                          |
+| `duration`                          | Whole minutes from 1 to 1000, or null. For a TV show, the length of one episode                                |
 | `director`, `description`, `review` | Text, or null                                                                                                  |
 | `posterUrl`                         | Address starting with http:// or https://, or null                                                             |
 | `status`                            | `PLANNED` (default), `WATCHING` or `WATCHED`                                                                   |
@@ -23,7 +25,7 @@ Base address: `http://localhost:4000/api`. Requests and answers are JSON.
 
 ## List filters
 
-`GET /api/movies?search=heat&genre=Crime&year=1995&status=WATCHED&rating=8&favorite=true&sort=title`
+`GET /api/movies?search=heat&type=MOVIE&genre=Crime&year=1995&status=WATCHED&rating=8&favorite=true&sort=title`
 
 All are optional and can be combined. `rating` is the minimum rating. `sort` is `added` (default), `title`, `year` or `rating`.
 

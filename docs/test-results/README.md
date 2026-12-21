@@ -4,10 +4,10 @@ Run on 21 December 2026 on Windows 11 with Node.js 20.19.4.
 
 | Tests                           | Tool                        | Result                 |
 | ------------------------------- | --------------------------- | ---------------------- |
-| API, storage and statistics     | Node test runner, Supertest | 43 of 43 passed        |
+| API, storage and statistics     | Node test runner, Supertest | 48 of 48 passed        |
 | Quick add logic                 | Node test runner            | 8 of 8 passed          |
-| Whole app, desktop (1440 x 900) | Playwright, Microsoft Edge  | 13 of 13 passed        |
-| Whole app, phone (Pixel 7 size) | Playwright, Microsoft Edge  | 13 of 13 passed        |
+| Whole app, desktop (1440 x 900) | Playwright, Microsoft Edge  | 15 of 15 passed        |
+| Whole app, phone (Pixel 7 size) | Playwright, Microsoft Edge  | 15 of 15 passed        |
 | API by hand                     | Postman, 14 requests        | 29 of 29 checks passed |
 
 ## Acceptance criteria from the brief
@@ -29,6 +29,8 @@ Each one ran on desktop and phone.
 | Add, set status, mark watched, rate, review, favorite, reload, edit, delete | Pass   |
 | The form explains invalid input and moves to the first problem              | Pass   |
 | Clearing the watched date on the edit page removes it                       | Pass   |
+| A TV show is added with episodes and found with the type filter             | Pass   |
+| A poster refused by its site is tried again                                 | Pass   |
 | Quick add fills the form from one line                                      | Pass   |
 | Search and filters work together, survive a reload and can be cleared       | Pass   |
 | Watchlist, Watched and Favorites show the right films                       | Pass   |
