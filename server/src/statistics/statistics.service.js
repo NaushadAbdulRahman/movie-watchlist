@@ -1,3 +1,4 @@
+import { typeOf } from "../movies/constants.js";
 import { today } from "../utils/dates.js";
 
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -35,6 +36,7 @@ export function calculateStatistics(movies, now = new Date()) {
 
   return {
     totalMovies: movies.length,
+    showCount: movies.filter((movie) => typeOf(movie) === "SHOW").length,
     watchedCount: watched.length,
     watchingCount: movies.filter((movie) => movie.status === "WATCHING").length,
     plannedCount: movies.filter((movie) => movie.status === "PLANNED").length,
@@ -43,7 +45,10 @@ export function calculateStatistics(movies, now = new Date()) {
     averageRating: rated.length
       ? round1(rated.reduce((sum, movie) => sum + movie.rating, 0) / rated.length)
       : null,
-    totalWatchMinutes: watched.reduce((sum, movie) => sum + (movie.duration ?? 0), 0),
+    totalWatchMinutes: watched.reduce(
+      (sum, movie) => sum + (movie.duration ?? 0) * (movie.episodes ?? 1),
+      0,
+    ),
     watchedWithoutDuration: watched.filter((movie) => movie.duration === null).length,
     genreDistribution: [...genres.values()].sort(
       (a, b) => b.count - a.count || a.genre.localeCompare(b.genre),

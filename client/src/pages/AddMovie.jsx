@@ -24,7 +24,7 @@ export default function AddMovie() {
   return (
     <>
       <PageHeader
-        title="Add movie"
+        title="Add movie or TV show"
         description="Only the title is required. You can fill in the rest later"
       />
 

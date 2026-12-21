@@ -1,6 +1,6 @@
 import { HttpError } from "../httpError.js";
 import { isCalendarDate, today } from "../utils/dates.js";
-import { FIRST_FILM_YEAR, GENRES, STATUSES } from "./constants.js";
+import { FIRST_FILM_YEAR, GENRES, STATUSES, TYPES } from "./constants.js";
 import { checkRating } from "./rating.js";
 
 /* Each check returns { value } when the input is fine, or { error } with a message. */
@@ -44,7 +44,14 @@ const checks = {
   releaseYear: (input) =>
     wholeNumber("Release year", FIRST_FILM_YEAR, new Date().getFullYear() + 5)(input),
   genre: oneOf("Genre", GENRES),
+  type(input) {
+    return TYPES.includes(input)
+      ? { value: input }
+      : { error: `Type must be one of: ${TYPES.join(", ")}` };
+  },
+  // For a TV show, the duration is the length of one episode.
   duration: wholeNumber("Duration", 1, 1000),
+  episodes: wholeNumber("Episodes", 1, 5000),
   director: text("Director", 100),
   posterUrl(input) {
     const result = text("Poster URL", 2000)(input);

@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { HttpError, notFound } from "../httpError.js";
 import { today } from "../utils/dates.js";
+import { typeOf } from "./constants.js";
 import { applyMovieQuery, parseMovieQuery } from "./movie.query.js";
 import { validateMovie } from "./movie.validation.js";
 
 const EMPTY_MOVIE = {
+  type: "MOVIE",
+  episodes: null,
   releaseYear: null,
   genre: null,
   duration: null,
@@ -41,6 +44,19 @@ function settleWatchedDate(movie, changes) {
   return movie;
 }
 
+/** Only a TV show has episodes. Turning a show into a movie removes them. */
+function settleEpisodes(movie, changes) {
+  if (typeOf(movie) === "SHOW") return movie;
+  if (changes.episodes) {
+    throw new HttpError(400, "Some movie details are not valid", {
+      episodes: "Only a TV show can have episodes",
+    });
+  }
+  return { ...movie, episodes: null };
+}
+
+const settle = (movie, changes) => settleEpisodes(settleWatchedDate(movie, changes), changes);
+
 export function createMovieService(store) {
   const findIndex = (movies, id) => {
     const index = movies.findIndex((movie) => movie.id === id);
@@ -61,7 +77,7 @@ export function createMovieService(store) {
 
     async create(input) {
       const changes = validateMovie(input);
-      const movie = settleWatchedDate(
+      const movie = settle(
         { id: randomUUID(), ...EMPTY_MOVIE, ...changes, addedDate: today() },
         changes,
       );
@@ -73,7 +89,7 @@ export function createMovieService(store) {
       const changes = validateMovie(input, { partial: true });
       return store.update((movies) => {
         const index = findIndex(movies, id);
-        movies[index] = settleWatchedDate({ ...movies[index], ...changes }, changes);
+        movies[index] = settle({ ...movies[index], ...changes }, changes);
         return movies[index];
       });
     },

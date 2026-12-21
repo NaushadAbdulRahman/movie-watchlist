@@ -45,9 +45,23 @@ export function todayIso() {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-/** "1995, 2 h 50 min, Crime" with the missing parts left out. */
-export const movieMeta = (movie) =>
-  [movie.releaseYear, formatDuration(movie.duration), movie.genre].filter(Boolean).join(", ");
+export const TYPE_LABELS = { MOVIE: "Movie", SHOW: "TV show" };
+export const isShow = (movie) => movie.type === "SHOW";
+
+/** "1995, 2 h 50 min, Crime", or "TV show, 2008, 62 episodes, 47 min each, Crime". */
+export function movieMeta(movie) {
+  const length = formatDuration(movie.duration);
+  const parts = isShow(movie)
+    ? [
+        "TV show",
+        movie.releaseYear,
+        movie.episodes && `${movie.episodes} ${movie.episodes === 1 ? "episode" : "episodes"}`,
+        length && `${length} each`,
+        movie.genre,
+      ]
+    : [movie.releaseYear, length, movie.genre];
+  return parts.filter(Boolean).join(", ");
+}
 
 /** Days a film has been waiting: since it was added, or since its dust was last wiped off. */
 export function waitingDays(movie) {

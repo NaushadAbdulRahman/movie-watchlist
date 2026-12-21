@@ -80,8 +80,17 @@ test("GET /api/statistics matches the sample films", async () => {
   const response = await request(app).get("/api/statistics");
 
   assert.equal(response.status, 200);
-  assert.equal(response.body.totalMovies, 24);
-  assert.equal(response.body.watchedCount, 16);
-  assert.equal(response.body.watchlistCount, 8);
+  assert.equal(response.body.totalMovies, 29);
+  assert.equal(response.body.watchedCount, 18);
+  assert.equal(response.body.watchlistCount, 11);
   assert.equal(response.body.averageRating, 8.3);
+});
+
+test("a TV show counts all its episodes in the watch time", () => {
+  const stats = calculateStatistics([
+    movie({ status: "WATCHED", type: "SHOW", duration: 65, episodes: 5 }),
+    movie({ status: "WATCHED", duration: 100 }),
+  ]);
+  assert.equal(stats.totalWatchMinutes, 425);
+  assert.equal(stats.showCount, 1);
 });

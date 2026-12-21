@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { GENRES, STATUS_LABELS, todayIso } from "../lib/movies.js";
+import { GENRES, STATUS_LABELS, TYPE_LABELS, todayIso } from "../lib/movies.js";
 import { buttonStyles, fieldStyles } from "../lib/ui.js";
 
 const EMPTY = {
   title: "",
+  type: "MOVIE",
+  episodes: "",
   releaseYear: "",
   genre: "",
   duration: "",
@@ -31,6 +33,10 @@ function check(values) {
   const minutes = toNumber(values.duration);
   if (minutes !== null && !(Number.isInteger(minutes) && minutes >= 1 && minutes <= 1000)) {
     errors.duration = "Duration must be whole minutes, from 1 to 1000";
+  }
+  const episodes = toNumber(values.episodes);
+  if (episodes !== null && !(Number.isInteger(episodes) && episodes >= 1 && episodes <= 5000)) {
+    errors.episodes = "Episodes must be a whole number from 1 to 5000";
   }
   if (values.posterUrl.trim() && !/^https?:\/\/\S+$/i.test(values.posterUrl.trim())) {
     errors.posterUrl = "Poster URL must start with http:// or https://";
@@ -71,6 +77,8 @@ export default function MovieForm({ movie, submitLabel, onSubmit }) {
     try {
       await onSubmit({
         title: values.title.trim(),
+        type: values.type,
+        episodes: values.type === "SHOW" ? toNumber(values.episodes) : null,
         releaseYear: toNumber(values.releaseYear),
         genre: values.genre || null,
         duration: toNumber(values.duration),
@@ -114,6 +122,22 @@ export default function MovieForm({ movie, submitLabel, onSubmit }) {
       <Field label="Title" required error={errors.title} name="title" wide>
         <input {...field("title")} autoFocus={!movie} maxLength={200} />
       </Field>
+      <Field label="Type" error={errors.type} name="type">
+        <select {...field("type")} className={`${fieldStyles} cursor-pointer`}>
+          {Object.entries(TYPE_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {values.type === "SHOW" ? (
+        <Field label="Number of episodes" error={errors.episodes} name="episodes">
+          <input {...field("episodes")} inputMode="numeric" placeholder="10" />
+        </Field>
+      ) : (
+        <div className="hidden sm:block" />
+      )}
       <Field label="Release year" error={errors.releaseYear} name="releaseYear">
         <input {...field("releaseYear")} inputMode="numeric" placeholder="1995" />
       </Field>
@@ -125,10 +149,18 @@ export default function MovieForm({ movie, submitLabel, onSubmit }) {
           ))}
         </select>
       </Field>
-      <Field label="Duration in minutes" error={errors.duration} name="duration">
+      <Field
+        label={values.type === "SHOW" ? "Minutes per episode" : "Duration in minutes"}
+        error={errors.duration}
+        name="duration"
+      >
         <input {...field("duration")} inputMode="numeric" placeholder="170" />
       </Field>
-      <Field label="Director" error={errors.director} name="director">
+      <Field
+        label={values.type === "SHOW" ? "Creator" : "Director"}
+        error={errors.director}
+        name="director"
+      >
         <input {...field("director")} maxLength={100} />
       </Field>
       <Field label="Status" error={errors.status} name="status">

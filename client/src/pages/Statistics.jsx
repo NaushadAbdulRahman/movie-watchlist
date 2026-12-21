@@ -62,17 +62,17 @@ export default function Statistics() {
           value={`${hours} h ${stats.totalWatchMinutes % 60} min`}
           note={
             stats.watchedWithoutDuration
-              ? `${stats.watchedWithoutDuration} watched films have no duration`
+              ? `${stats.watchedWithoutDuration} watched titles have no duration`
               : null
           }
         />
-        <Total label="Films watched" value={stats.watchedCount} />
+        <Total label="Movies and shows watched" value={stats.watchedCount} />
         <Total label="Average rating" value={stats.averageRating ?? "None yet"} rating />
         <Total label="Favorites" value={stats.favoriteCount} />
       </section>
 
       <div className="mt-10 grid gap-10 xl:grid-cols-2">
-        <Chart title="Films watched per month" description="The last 12 months">
+        <Chart title="Watched per month" description="The last 12 months">
           <BarChart data={activity} margin={{ left: -24, right: 8 }}>
             <CartesianGrid vertical={false} stroke="rgb(249 250 251 / 0.08)" />
             <XAxis dataKey="label" {...AXIS} />

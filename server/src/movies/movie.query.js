@@ -1,5 +1,5 @@
 import { HttpError } from "../httpError.js";
-import { GENRES, STATUSES } from "./constants.js";
+import { GENRES, STATUSES, typeOf, TYPES } from "./constants.js";
 
 const SORTS = {
   added: (a, b) => b.addedDate.localeCompare(a.addedDate),
@@ -10,9 +10,12 @@ const SORTS = {
 
 /** Turns the address query (?search=heat&genre=Crime) into checked filters. */
 export function parseMovieQuery(query) {
-  const { search, genre, year, status, rating, favorite, sort = "added" } = query;
+  const { search, type, genre, year, status, rating, favorite, sort = "added" } = query;
   const errors = {};
 
+  if (type !== undefined && !TYPES.includes(type)) {
+    errors.type = `Type must be one of: ${TYPES.join(", ")}`;
+  }
   if (genre !== undefined && !GENRES.includes(genre)) errors.genre = "Unknown genre";
   if (status !== undefined && !STATUSES.includes(status)) {
     errors.status = `Status must be one of: ${STATUSES.join(", ")}`;
@@ -31,6 +34,7 @@ export function parseMovieQuery(query) {
 
   return {
     search: typeof search === "string" ? search.trim().toLowerCase() : "",
+    type,
     genre,
     year: year && Number(year),
     status,
@@ -45,6 +49,7 @@ export function applyMovieQuery(movies, filters) {
     .filter(
       (movie) =>
         (!filters.search || movie.title.toLowerCase().includes(filters.search)) &&
+        (!filters.type || typeOf(movie) === filters.type) &&
         (!filters.genre || movie.genre === filters.genre) &&
         (!filters.year || movie.releaseYear === filters.year) &&
         (!filters.status || movie.status === filters.status) &&

@@ -21,7 +21,12 @@ export default function Dashboard() {
 
   const [stats, movies] = data ?? [];
   const cards = stats && [
-    { label: "Total movies", value: stats.totalMovies },
+    {
+      label: stats.showCount
+        ? `Total: ${stats.totalMovies - stats.showCount} movies, ${stats.showCount} TV ${stats.showCount === 1 ? "show" : "shows"}`
+        : "Total movies",
+      value: stats.totalMovies,
+    },
     { label: "Watched", value: stats.watchedCount },
     { label: "Watchlist", value: stats.watchlistCount },
     { label: "Average rating", value: stats.averageRating ?? "None yet", rating: true },

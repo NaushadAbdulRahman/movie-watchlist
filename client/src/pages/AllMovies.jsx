@@ -9,7 +9,7 @@ import { moviesApi } from "../lib/api.js";
 import { GENRES, STATUS_LABELS } from "../lib/movies.js";
 import { buttonStyles, fieldStyles } from "../lib/ui.js";
 
-const FILTER_KEYS = ["search", "genre", "year", "status", "rating", "sort"];
+const FILTER_KEYS = ["search", "type", "genre", "year", "status", "rating", "sort"];
 
 export default function AllMovies() {
   // Filters live in the address (?genre=Crime), so Back, refresh and shared links keep them.
@@ -44,9 +44,9 @@ export default function AllMovies() {
       <form
         role="search"
         onSubmit={(event) => event.preventDefault()}
-        className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-[1.5fr_repeat(4,1fr)_1.25fr]"
+        className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-[1.5fr_repeat(5,1fr)_1.25fr]"
       >
-        <label className="relative col-span-2 lg:col-span-1">
+        <label className="relative col-span-2 lg:col-span-3 xl:col-span-1">
           <span className="sr-only">Search by title</span>
           <Search
             aria-hidden="true"
@@ -60,6 +60,16 @@ export default function AllMovies() {
             className={`${fieldStyles} pl-10`}
           />
         </label>
+        <Select
+          label="Type"
+          value={filters.type}
+          onChange={(v) => setFilter("type", v)}
+          options={[
+            ["MOVIE", "Movies"],
+            ["SHOW", "TV shows"],
+          ]}
+          all="Any type"
+        />
         <Select
           label="Genre"
           value={filters.genre}
@@ -130,7 +140,7 @@ export default function AllMovies() {
       ) : (
         <>
           <p className="mb-5 text-sm text-muted" aria-live="polite">
-            {movies.length} {movies.length === 1 ? "movie" : "movies"}
+            {movies.length} {countLabel(filters.type, movies.length)}
           </p>
           <MovieGrid movies={movies} />
         </>
@@ -186,4 +196,12 @@ function YearFilter({ value, onChange }) {
       />
     </label>
   );
+}
+
+function countLabel(type, count) {
+  const [one, many] = { MOVIE: ["movie", "movies"], SHOW: ["TV show", "TV shows"] }[type] ?? [
+    "title",
+    "titles",
+  ];
+  return count === 1 ? one : many;
 }

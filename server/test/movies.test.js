@@ -219,3 +219,41 @@ describe("GET /api/movies with search and filters", async () => {
     assert.deepEqual(Object.keys(response.body.fields).sort(), ["rating", "sort", "status"]);
   });
 });
+
+describe("TV shows", async () => {
+  const { app: showApp } = await makeTestApp([
+    { id: "old", title: "Saved before shows existed", addedDate: "2026-01-01" },
+  ]);
+  const send = (movie) => request(showApp).post("/api/movies").send(movie);
+
+  test("a title without a type is a movie", async () => {
+    assert.equal((await send({ title: "Heat" })).body.type, "MOVIE");
+  });
+
+  test("a show keeps its episodes, and a movie cannot have any", async () => {
+    const show = await send({ title: "Fleabag", type: "SHOW", episodes: 12, duration: 27 });
+    assert.equal(show.status, 201);
+    assert.equal(show.body.episodes, 12);
+
+    const movie = await send({ title: "Heat", episodes: 3 });
+    assert.equal(movie.body.fields.episodes, "Only a TV show can have episodes");
+
+    const changed = await request(showApp)
+      .put(`/api/movies/${show.body.id}`)
+      .send({ type: "MOVIE" });
+    assert.equal(changed.body.episodes, null);
+  });
+
+  test("rejects an unknown type", async () => {
+    assert.ok((await send({ title: "Heat", type: "SONG" })).body.fields.type);
+  });
+
+  test("filters by type, and older records count as movies", async () => {
+    await send({ title: "Chernobyl", type: "SHOW" });
+    const titles = async (type) =>
+      (await request(showApp).get(`/api/movies?type=${type}`)).body.map((item) => item.title);
+
+    assert.deepEqual(await titles("SHOW"), ["Chernobyl"]);
+    assert.ok((await titles("MOVIE")).includes("Saved before shows existed"));
+  });
+});

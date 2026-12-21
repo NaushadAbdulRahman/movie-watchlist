@@ -8,7 +8,14 @@ import { LoadError } from "../components/States.jsx";
 import { dustLevel } from "../dust/dustTexture.js";
 import { useApi } from "../hooks/useApi.js";
 import { moviesApi } from "../lib/api.js";
-import { formatDate, movieMeta, STATUS_LABELS, todayIso, waitingDays } from "../lib/movies.js";
+import {
+  formatDate,
+  isShow,
+  movieMeta,
+  STATUS_LABELS,
+  todayIso,
+  waitingDays,
+} from "../lib/movies.js";
 import { buttonStyles, fieldStyles } from "../lib/ui.js";
 import NotFound from "./NotFound.jsx";
 
@@ -84,7 +91,11 @@ function Details({ initial }) {
             {movie.title}
           </h1>
           <p className="mt-3 text-muted">{movieMeta(movie)}</p>
-          {movie.director && <p className="mt-1 text-muted">Directed by {movie.director}</p>}
+          {movie.director && (
+            <p className="mt-1 text-muted">
+              {isShow(movie) ? "Created" : "Directed"} by {movie.director}
+            </p>
+          )}
           {movie.description && <p className="mt-5 leading-relaxed">{movie.description}</p>}
           {movie.savedReason && (
             <p className="mt-5 border-l-2 border-text/20 pl-4 text-muted">

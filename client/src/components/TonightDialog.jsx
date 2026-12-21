@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useApi } from "../hooks/useApi.js";
 import { moviesApi } from "../lib/api.js";
-import { formatDuration } from "../lib/movies.js";
+import { formatDuration, isShow } from "../lib/movies.js";
 import { buttonStyles } from "../lib/ui.js";
 import Poster from "./Poster.jsx";
 
-const SHORTEST = 80;
+const SHORTEST = 20;
 const LONGEST = 220;
 
 /** Say how long you have, get one film and the time it ends. */
@@ -70,7 +70,10 @@ export default function TonightDialog({ onClose }) {
               <Poster movie={pick.movie} className="w-40" />
               <h3 className="mt-5 text-xl leading-tight font-semibold">{pick.movie.title}</h3>
               <ul className="mt-2 space-y-1 text-sm text-muted">
-                <li>Start now and it ends at {endTime(pick.movie.duration)}</li>
+                <li>
+                  Start now and {isShow(pick.movie) ? "one episode" : "it"} ends at{" "}
+                  {endTime(pick.movie.duration)}
+                </li>
                 <li>
                   It has waited {pick.waitingDays} {pick.waitingDays === 1 ? "day" : "days"}
                 </li>
