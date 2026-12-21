@@ -44,7 +44,7 @@ export default function AllMovies() {
       <form
         role="search"
         onSubmit={(event) => event.preventDefault()}
-        className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-[2fr_repeat(5,1fr)]"
+        className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-[1.5fr_repeat(4,1fr)_1.25fr]"
       >
         <label className="relative col-span-2 lg:col-span-1">
           <span className="sr-only">Search by title</span>

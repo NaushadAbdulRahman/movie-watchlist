@@ -22,6 +22,8 @@
 
   body {
     @apply bg-background font-sans text-text antialiased;
+    /* A very long word breaks onto the next line instead of widening the page. */
+    overflow-wrap: anywhere;
   }
 
   :focus-visible {

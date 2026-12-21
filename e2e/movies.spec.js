@@ -66,6 +66,15 @@ test("the form explains invalid input", async ({ page }) => {
   await expect(page.getByLabel("Title")).toBeFocused();
 });
 
+test("clearing the watched date on the edit page removes it", async ({ page, request }) => {
+  const film = await addMovie(request, { title: unique("Dated"), status: "WATCHED" });
+  await page.goto(`/movies/${film.id}/edit`);
+  await page.getByLabel("Date watched").fill("");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByLabel("Finished on")).toHaveValue("");
+  await request.delete(`/api/movies/${film.id}`);
+});
+
 test("quick add fills the form from one line", async ({ page }) => {
   await page.goto("/movies/new");
   await page.getByLabel(/Quick add/).fill("Zodiac 2007 mystery 157m by David Fincher");
@@ -182,7 +191,8 @@ test("a server problem shows a clear message and Try again works", async ({ page
 });
 
 test("no page is wider than the screen", async ({ page, request }) => {
-  const [film] = await (await request.get("/api/movies?search=stalker")).json();
+  // A single very long word is the hardest title to fit.
+  const film = await addMovie(request, { title: "Supercalifragilistic".repeat(4) });
   for (const path of [
     "/",
     "/movies",
@@ -200,4 +210,5 @@ test("no page is wider than the screen", async ({ page, request }) => {
     );
     expect(extra, path).toBeLessThanOrEqual(0);
   }
+  await request.delete(`/api/movies/${film.id}`);
 });

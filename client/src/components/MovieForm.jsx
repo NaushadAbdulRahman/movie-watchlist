@@ -78,9 +78,9 @@ export default function MovieForm({ movie, submitLabel, onSubmit }) {
         posterUrl: toText(values.posterUrl),
         description: toText(values.description),
         status: values.status,
-        // No date sent: the server fills in today for a newly watched movie.
-        ...(values.status === "WATCHED" && values.watchedDate
-          ? { watchedDate: values.watchedDate }
+        // A cleared date is sent as null, to remove it. With no date at all, the server fills in today.
+        ...(values.status === "WATCHED" && (values.watchedDate || movie?.watchedDate)
+          ? { watchedDate: values.watchedDate || null }
           : {}),
         savedReason: toText(values.savedReason),
       });
@@ -143,7 +143,7 @@ export default function MovieForm({ movie, submitLabel, onSubmit }) {
       {values.status === "WATCHED" ? (
         <Field
           label="Date watched"
-          hint="Leave empty for today"
+          hint={movie?.watchedDate ? "Clear it if you are not sure" : "Leave empty for today"}
           error={errors.watchedDate}
           name="watchedDate"
         >
