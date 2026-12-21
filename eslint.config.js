@@ -6,7 +6,13 @@ export default [
   { ignores: ["**/dist/**"] },
   js.configs.recommended,
   {
-    files: ["server/**/*.js", "*.js", "client/vite.config.js"],
+    files: [
+      "server/**/*.js",
+      "*.js",
+      "client/vite.config.js",
+      "client/test/**/*.js",
+      "e2e/**/*.js",
+    ],
     languageOptions: { globals: globals.node },
   },
   {
@@ -16,6 +22,11 @@ export default [
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+  },
+  {
+    // Browser tests run partly in Node and partly inside the page.
+    files: ["e2e/**/*.js"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
     rules: {

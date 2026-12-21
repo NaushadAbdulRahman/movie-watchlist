@@ -14,12 +14,14 @@
   "scripts": {
     "dev": "concurrently --kill-others-on-fail --names server,client --prefix-colors yellow,cyan \"npm run dev --workspace server\" \"npm run dev --workspace client\"",
     "build": "npm run build --workspace client",
-    "test": "npm run test --workspace server",
+    "test": "npm run test --workspaces",
+    "test:browser": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "concurrently": "9.2.5",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
